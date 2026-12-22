@@ -88,7 +88,7 @@ router.get(
   requireAdmin,
   asyncHandler(async (req, res) => {
     const data = await ServiceRequest.aggregate([
-      //Fixed reloved , closed req error
+      //Fixed reloved , closed req
       { $match: { status: { $ne: ['Resolved' , 'Closed']} } },
       { $group: { _id: '$category', count: { $sum: 1 } } },
       { $project: { _id: 0, category: '$_id', count: 1 } },
@@ -104,7 +104,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const request = await ServiceRequest.findById(req.params.id);
     if (!request) return res.status(404).json({ message: 'Request not found' });
-
+     //Adding control condition for authorization  
+    if (!isOwnerOrAdmin(req.user, request)) {
+      return res.status(403).json({ message: 'You can only view your own requests' });
+    }
     res.json({ request });
   })
 );
